@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4. Sınıf Kasım Ayı Tarama Testi</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Quicksand -->
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+font-family: 'Quicksand', sans-serif;
+background-color: #f0f4f8;
+/* Kareli Defter Görünümü */
+background-image: 
+linear-gradient(#e2e8f0 1px, transparent 1px),
+linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
+background-size: 20px 20px;
+background-position: -1px -1px;
+height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+}
+
+.card-container {
+background: white;
+border: 3px solid #2d3748;
+border-radius: 24px;
+box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+width: 90%;
+max-width: 600px;
+height: auto;
+max-height: 90vh;
+display: flex;
+flex-direction: column;
+padding: 2rem;
+position: relative;
+overflow-y: auto;
+}
+
+.option-btn {
+border: 2px solid #e2e8f0;
+border-radius: 16px;
+background: white;
+display: flex;
+align-items: center;
+padding: 12px;
+margin-bottom: 12px;
+cursor: pointer;
+transition: all 0.2s ease;
+width: 100%;
+text-align: left;
+}
+
+.option-btn:hover {
+border-color: #cbd5e0;
+transform: translateY(-2px);
+box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.option-btn:active {
+transform: translateY(0);
+}
+
+.letter-box {
+width: 40px;
+height: 40px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+color: white;
+font-size: 1.1rem;
+margin-right: 16px;
+flex-shrink: 0;
+}
+
+/* Seçenek Renkleri */
+.opt-A .letter-box { background-color: #ed8936; } /* Orange */
+.opt-B .letter-box { background-color: #4299e1; } /* Blue */
+.opt-C .letter-box { background-color: #ed64a6; } /* Pink */
+.opt-D .letter-box { background-color: #48bb78; } /* Green */
+
+.heart-icon {
+color: #e53e3e;
+font-size: 1.5rem;
+margin-right: 8px;
+transition: transform 0.2s;
+}
+
+.heart-lost {
+color: #cbd5e0; /* Gri kalp */
+transform: scale(0.8);
+}
+
+.question-badge {
+background-color: #2d3748;
+color: white;
+padding: 6px 16px;
+border-radius: 12px;
+font-weight: 600;
+font-size: 0.9rem;
+}
+
+.correct-answer {
+background-color: #c6f6d5 !important;
+border-color: #48bb78 !important;
+}
+
+.wrong-answer {
+background-color: #fed7d7 !important;
+border-color: #f56565 !important;
+animation: shake 0.5s;
+}
+
+@keyframes shake {
+0% { transform: translateX(0); }
+25% { transform: translateX(-5px); }
+50% { transform: translateX(5px); }
+75% { transform: translateX(-5px); }
+100% { transform: translateX(0); }
+}
+
+/* Scrollbar düzenleme */
+.card-container::-webkit-scrollbar {
+width: 8px;
+}
+.card-container::-webkit-scrollbar-track {
+background: #f1f1f1; 
+border-radius: 4px;
+}
+.card-container::-webkit-scrollbar-thumb {
+background: #cbd5e0; 
+border-radius: 4px;
+}
+
+.start-screen, .result-screen {
+text-align: center;
+}
+
+.btn-primary {
+background-color: #4299e1;
+color: white;
+padding: 12px 32px;
+border-radius: 12px;
+font-weight: bold;
+font-size: 1.1rem;
+margin-top: 20px;
+transition: background 0.2s;
+}
+.btn-primary:hover {
+background-color: #3182ce;
+}
+</style>
+</head>
+<body>
+
+<div class="card-container" id="game-container">
+<!-- Başlangıç Ekranı -->
+<div id="start-screen" class="start-screen flex flex-col items-center justify-center h-full">
+<div class="text-6xl mb-4">🎓</div>
+<h1 class="text-3xl font-bold text-gray-800 mb-2">Kasım Ayı Tarama Testi</h1>
+<p class="text-gray-600 mb-6 text-lg">Türkçe, Matematik, Fen, Sosyal ve İngilizce</p>
+<div class="flex gap-4 mb-6">
+<div class="flex items-center text-gray-700"><i class="fas fa-list-ol mr-2"></i> 25 Soru</div>
+<div class="flex items-center text-red-500"><i class="fas fa-heart mr-2"></i> 5 Can</div>
+</div>
+<button onclick="startGame()" class="btn-primary">Teste Başla</button>
+</div>
+
+<!-- Oyun Ekranı -->
+<div id="quiz-screen" class="hidden flex-col h-full">
+<!-- Üst Bar: Canlar ve Soru Sayısı -->
+<div class="flex justify-between items-center mb-6">
+<div id="hearts-container" class="flex">
+<i class="fas fa-heart heart-icon"></i>
+<i class="fas fa-heart heart-icon"></i>
+<i class="fas fa-heart heart-icon"></i>
+<i class="fas fa-heart heart-icon"></i>
+<i class="fas fa-heart heart-icon"></i>
+</div>
+<div class="question-badge">
+Soru <span id="current-q-num">1</span>/25
+</div>
+</div>
+
+<!-- Soru Metni -->
+<h2 id="question-text" class="text-2xl font-bold text-gray-800 mb-8 leading-snug">
+Soru yükleniyor...
+</h2>
+
+<!-- Doğru/Yanlış Bildirimi (Yeni Eklenen Kısım) -->
+<div id="feedback-text" class="text-center font-bold text-2xl mb-4 h-8 transition-all duration-300 opacity-0 transform scale-95"></div>
+
+<!-- Seçenekler -->
+<div id="options-container" class="mt-auto">
+<!-- Şıklar JS ile doldurulacak -->
+</div>
+</div>
+
+<!-- Sonuç Ekranı -->
+<div id="result-screen" class="hidden result-screen flex-col items-center justify-center h-full">
+<div id="result-icon" class="text-6xl mb-4">🏆</div>
+<h2 id="result-title" class="text-3xl font-bold text-gray-800 mb-2">Tebrikler!</h2>
+<p id="result-message" class="text-gray-600 mb-6 text-lg">Testi başarıyla tamamladın.</p>
+
+<div class="bg-gray-100 p-4 rounded-xl w-full mb-6">
+<div class="flex justify-between mb-2">
+<span>Doğru:</span>
+<span id="score-correct" class="font-bold text-green-600">0</span>
+</div>
+<div class="flex justify-between">
+<span>Yanlış:</span>
+<span id="score-wrong" class="font-bold text-red-500">0</span>
+</div>
+</div>
+
+<button onclick="startGame()" class="btn-primary">Tekrar Dene</button>
+</div>
+</div>
+
+<script>
+// --- SORU HAVUZU (4. Sınıf Kasım Müfredatı) ---
+const questions = [
+// TÜRKÇE (5 Soru) - Gerçek/Mecaz, Deyimler, Ana Fikir, "de/da" yazımı
+{
+subject: "Türkçe",
+question: "Aşağıdaki cümlelerin hangisinde 'ki' bağlacının yazımıyla ilgili bir yanlışlık yapılmıştır?",
+options: ["Evdeki hesap çarşıya uymadı.", "O kadar yorgunum ki anlatamam.", "Seninki yine geç kaldı.", "Baktımki gelmiyor, ben gittim."],
+answer: 3 // D şıkkı (Baktım ki ayrı olmalı)
+},
+{
+subject: "Türkçe",
+question: "'Keskin' kelimesi aşağıdakilerin hangisinde mecaz anlamda kullanılmıştır?",
+options: ["Mutfaktaki bıçak çok keskin.", "Keskin bir sirke kokusu vardı.", "Adamın keskin bakışları beni korkuttu.", "Bu viraj çok keskin, yavaşla."],
+answer: 2 // C şıkkı (Bakış)
+},
+{
+subject: "Türkçe",
+question: "Aşağıdaki kelime çiftlerinden hangisi eş anlamlıdır?",
+options: ["Siyah - Beyaz", "Okul - Mektep", "Uzun - Kısa", "Gelmek - Gitmek"],
+answer: 1 // B şıkkı
+},
+{
+subject: "Türkçe",
+question: "'Burnu havada olmak' deyiminin anlamı aşağıdakilerden hangisidir?",
+options: ["Çok nezle olmak", "Her şeye karışmak", "Kendini beğenmek, kibirlenmek", "Çok meraklı olmak"],
+answer: 2 // C şıkkı
+},
+{
+subject: "Türkçe",
+question: "Aşağıdaki cümlelerin hangisinde 'sebep-sonuç' ilişkisi vardır?",
+options: ["Ödevini yaparsan dışarı çıkabilirsin.", "Yağmur yağdığı için ıslandık.", "Kitap okumayı çok severim.", "Yarın sinemaya gideceğiz."],
+answer: 1 // B şıkkı
+},
+
+// MATEMATİK (5 Soru) - Doğal Sayılar, Toplama, Çıkarma, Yuvarlama
+{
+subject: "Matematik",
+question: "4 binlik, 2 yüzlük ve 5 birlikten oluşan doğal sayı kaçtır?",
+options: ["4250", "4205", "4025", "425"],
+answer: 1 // B şıkkı (4205)
+},
+{
+subject: "Matematik",
+question: "2458 + 3647 işleminin sonucu kaçtır?",
+options: ["6095", "6105", "6005", "5995"],
+answer: 1 // B şıkkı (6105)
+},
+{
+subject: "Matematik",
+question: "5482 sayısını en yakın yüzlüğe yuvarlarsak hangi sayıyı elde ederiz?",
+options: ["5400", "5480", "5500", "5000"],
+answer: 2 // C şıkkı
+},
+{
+subject: "Matematik",
+question: "Bir çıkarma işleminde eksilen 840, fark 350 ise çıkan sayı kaçtır?",
+options: ["1190", "490", "590", "510"],
+answer: 1 // B şıkkı (840-350=490)
+},
+{
+subject: "Matematik",
+question: "Rakamları birbirinden farklı dört basamaklı en büyük doğal sayı ile dört basamaklı en küçük doğal sayının toplamı kaçtır?",
+options: ["10876", "10999", "9999", "10899"],
+answer: 0 // En büyük: 9876, En küçük: 1000 değil 1023 (rakamları farklı diyor). 9876+1023 = 10899. Pardon en küçük 1000 değil 1023. D şıkkı düzeltelim.
+// 9876 + 1023 = 10899.
+},
+
+// FEN BİLİMLERİ (5 Soru) - Yer Kabuğu, Besinler
+{
+subject: "Fen Bilimleri",
+question: "Dünya'nın Güneş etrafında dolanması sonucu aşağıdakilerden hangisi oluşur?",
+options: ["Gece ve gündüz", "Mevsimler", "Bir gün", "Ay tutulması"],
+answer: 1 // B şıkkı
+},
+{
+subject: "Fen Bilimleri",
+question: "Vücudumuzda yapıcı ve onarıcı olarak görev yapan besin içeriği hangisidir?",
+options: ["Karbonhidratlar", "Yağlar", "Proteinler", "Vitaminler"],
+answer: 2 // C şıkkı
+},
+{
+subject: "Fen Bilimleri",
+question: "Aşağıdakilerden hangisi fosil yakıtlardan biri değildir?",
+options: ["Kömür", "Petrol", "Doğalgaz", "Rüzgar"],
+answer: 3 // D şıkkı
+},
+{
+subject: "Fen Bilimleri",
+question: "Enerji ihtiyacımızı öncelikli olarak hangi besin grubundan sağlarız?",
+options: ["Proteinler", "Karbonhidratlar", "Mineraller", "Su"],
+answer: 1 // B şıkkı
+},
+{
+subject: "Fen Bilimleri",
+question: "Sigara ve alkolün en çok zarar verdiği organlar sırasıyla hangisidir?",
+options: ["Akciğer - Karaciğer", "Kalp - Mide", "Böbrek - Akciğer", "Beyin - Kalp"],
+answer: 0 // A şıkkı
+},
+
+// SOSYAL BİLGİLER (5 Soru) - Kültür, Milli Mücadele
+{
+subject: "Sosyal Bilgiler",
+question: "Milli Mücadele'nin başladığı kabul edilen olay hangisidir?",
+options: ["TBMM'nin açılması", "Atatürk'ün Samsun'a çıkışı", "Sivas Kongresi", "Cumhuriyetin ilanı"],
+answer: 1 // B şıkkı (19 Mayıs 1919)
+},
+{
+subject: "Sosyal Bilgiler",
+question: "Aşağıdakilerden hangisi milli kültürümüzü yansıtan öğelerden biri değildir?",
+options: ["Keloğlan Masalları", "Nasreddin Hoca", "Cadılar Bayramı", "Türk Kahvesi"],
+answer: 2 // C şıkkı
+},
+{
+subject: "Sosyal Bilgiler",
+question: "Nüfus cüzdanımızda (kimlik kartı) aşağıdakilerden hangisi bulunmaz?",
+options: ["T.C. Kimlik No", "Doğum Tarihi", "Kan Grubu", "Okul Numarası"],
+answer: 3 // D şıkkı
+},
+{
+subject: "Sosyal Bilgiler",
+question: "Aile tarihimizi oluştururken aşağıdakilerden hangisini kaynak olarak kullanamayız?",
+options: ["Eski fotoğraflar", "Dedemizin anlattıkları", "Eski mektuplar", "Ders kitapları"],
+answer: 3 // D şıkkı
+},
+{
+subject: "Sosyal Bilgiler",
+question: "Yönümüzü bulmak için aşağıdakilerden hangisinden yararlanmayız?",
+options: ["Kutup Yıldızı", "Yosunlar", "Karınca yuvaları", "Bulutlar"],
+answer: 3 // D şıkkı
+},
+
+// İNGİLİZCE (5 Soru) - Classroom Rules, Nationality, Numbers
+{
+subject: "İngilizce",
+question: "Aşağıdaki eşleştirmelerden hangisi yanlıştır?",
+options: ["Turkey - Turkish", "Germany - German", "France - French", "Italy - Italic"],
+answer: 3 // D şıkkı (Italian olmalı)
+},
+{
+subject: "İngilizce",
+question: "Görselde bir kalem varsa, 'Give me the pencil, please.' cümlesine nasıl cevap verilir?",
+options: ["Here you are.", "I am sorry.", "Thank you.", "Sit down."],
+answer: 0 // A şıkkı
+},
+{
+subject: "İngilizce",
+question: "'Thirty-two' sayısının rakamla yazılışı hangisidir?",
+options: ["23", "32", "42", "13"],
+answer: 1 // B şıkkı
+},
+{
+subject: "İngilizce",
+question: "'Where are you from?' sorusunun cevabı hangisi olabilir?",
+options: ["I am from Japan.", "I am Japanese.", "I am ten years old.", "My name is Ali."],
+answer: 0 // A şıkkı
+},
+{
+subject: "İngilizce",
+question: "'Turn right' ifadesinin Türkçe karşılığı nedir?",
+options: ["Sola dön", "Düz git", "Sağa dön", "Otur"],
+answer: 2 // C şıkkı
+}
+];
+
+// Matematik sorusunu düzeltme (Index 9)
+questions[9].answer = 3; // 10899 (9876 + 1023)
+
+// Değişkenler
+let currentQuestionIndex = 0;
+let lives = 5;
+let score = 0;
+let wrongCount = 0;
+let isProcessing = false; // Tıklamayı engellemek için
+
+// DOM Elementleri
+const startScreen = document.getElementById('start-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+const questionText = document.getElementById('question-text');
+const feedbackText = document.getElementById('feedback-text'); // Yeni değişken tanımlaması
+const optionsContainer = document.getElementById('options-container');
+const currentQNum = document.getElementById('current-q-num');
+const heartsContainer = document.getElementById('hearts-container');
+
+// Ses Efektleri (Opsiyonel - burada sadece görsel)
+
+function startGame() {
+currentQuestionIndex = 0;
+lives = 5;
+score = 0;
+wrongCount = 0;
+startScreen.classList.add('hidden');
+resultScreen.classList.add('hidden');
+quizScreen.classList.remove('hidden');
+quizScreen.classList.add('flex');
+updateHearts();
+loadQuestion();
+}
+
+function updateHearts() {
+const hearts = heartsContainer.children;
+for (let i = 0; i < 5; i++) {
+if (i < lives) {
+hearts[i].classList.remove('heart-lost');
+hearts[i].classList.add('text-red-500');
+} else {
+hearts[i].classList.remove('text-red-500');
+hearts[i].classList.add('heart-lost');
+}
+}
+}
+
+function loadQuestion() {
+if (currentQuestionIndex >= questions.length || lives <= 0) {
+endGame();
+return;
+}
+
+isProcessing = false;
+
+// Bildirim yazısını gizle
+feedbackText.classList.remove('opacity-100', 'scale-100');
+feedbackText.classList.add('opacity-0', 'scale-95');
+
+const q = questions[currentQuestionIndex];
+
+// UI Güncelleme
+currentQNum.textContent = currentQuestionIndex + 1;
+// Ders başlığı kaldırıldı
+questionText.textContent = q.question;
+
+// Şık Renk Sınıfları
+const classes = ['opt-A', 'opt-B', 'opt-C', 'opt-D'];
+const letters = ['A', 'B', 'C', 'D'];
+
+optionsContainer.innerHTML = '';
+
+q.options.forEach((opt, index) => {
+const btn = document.createElement('div');
+btn.className = `option-btn ${classes[index]}`;
+btn.innerHTML = `
+<div class="letter-box">${letters[index]}</div>
+<span class="font-semibold text-gray-700 text-lg">${opt}</span>
+`;
+btn.onclick = () => checkAnswer(index, btn);
+optionsContainer.appendChild(btn);
+});
+}
+
+function checkAnswer(selectedIndex, btnElement) {
+if (isProcessing) return;
+isProcessing = true;
+
+const q = questions[currentQuestionIndex];
+const correctIndex = q.answer;
+const allButtons = optionsContainer.children;
+
+// Önceki renk sınıflarını temizle
+feedbackText.classList.remove('text-green-600', 'text-red-500');
+// Görünür yap
+feedbackText.classList.remove('opacity-0', 'scale-95');
+feedbackText.classList.add('opacity-100', 'scale-100');
+
+if (selectedIndex === correctIndex) {
+// Doğru Cevap
+btnElement.classList.add('correct-answer');
+
+// Bildirim: Doğru
+feedbackText.textContent = "HARİKA! DOĞRU CEVAP 👏";
+feedbackText.classList.add('text-green-600');
+
+score++;
+
+// 1 saniye bekle ve sonraki soruya geç
+setTimeout(() => {
+currentQuestionIndex++;
+loadQuestion();
+}, 1000);
+
+} else {
+// Yanlış Cevap
+btnElement.classList.add('wrong-answer');
+
+// Bildirim: Yanlış
+feedbackText.textContent = "ÜZGÜNÜM, YANLIŞ CEVAP 😔";
+feedbackText.classList.add('text-red-500');
+
+lives--;
+wrongCount++;
+updateHearts();
+
+// Doğru cevabı göster
+setTimeout(() => {
+allButtons[correctIndex].classList.add('correct-answer');
+}, 400);
+
+if (lives === 0) {
+setTimeout(() => endGame(false), 1500);
+} else {
+// 1.5 saniye bekle ve geç
+setTimeout(() => {
+currentQuestionIndex++;
+loadQuestion();
+}, 1500);
+}
+}
+}
+
+function endGame(success = true) {
+quizScreen.classList.add('hidden');
+quizScreen.classList.remove('flex');
+resultScreen.classList.remove('hidden');
+resultScreen.classList.add('flex');
+
+document.getElementById('score-correct').textContent = score;
+document.getElementById('score-wrong').textContent = wrongCount;
+
+const title = document.getElementById('result-title');
+const message = document.getElementById('result-message');
+const icon = document.getElementById('result-icon');
+
+if (lives === 0) {
+icon.textContent = "💔";
+title.textContent = "Oyun Bitti";
+message.textContent = "Canların tükendi. Tekrar dene!";
+} else {
+icon.textContent = "🏆";
+title.textContent = "Tebrikler!";
+message.textContent = "Testi başarıyla tamamladın.";
+}
+}
+</script>
+</body>
+</html>
